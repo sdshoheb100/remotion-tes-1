@@ -1,0 +1,22 @@
+{
+  "name": "remotion-gsap-test",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "render:a": "remotion render src/index.ts SceneA out/scene-a-remotion.mp4",
+    "render:b": "remotion render src/index.ts SceneB out/scene-b-gsap.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.250",
+    "@remotion/bundler": "4.0.250",
+    "@remotion/renderer": "4.0.250",
+    "remotion": "4.0.250",
+    "gsap": "3.12.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "typescript": "5.4.5"
+  }
+}
