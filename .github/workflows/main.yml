@@ -1,0 +1,45 @@
+name: remotion-gsap-test
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bangla font and browser libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y libasound2
+          fc-list | grep -i "Bengali" | head -3
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Put your product picture inside the code
+        run: |
+          pip install pillow -q || true
+          ls -la public
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          files = [f for f in sorted(glob.glob("public/*")) if f.lower().endswith((".jpg", ".jpeg", ".png")) and "placeholder" not in f]
+          path = files[0] if files else "public/placeholder.jpg"
+          print("using picture:", path)
+          im = Image.open(path).convert("RGB")
+          im.thumbnail((1600, 1600))
+          buf = io.BytesIO()
+          im.save(buf, "JPEG", quality=88)
+          print("picture size:", im.size, "bytes:", len(buf.getvalue()))
+          data = base64.b64encode(buf.getvalue()).decode()
+          open("src/productData.ts", "w").write('const d = "data:image/jpeg;base64,' + data + '";\nexport default d;\n')
+          PY
+      - name: Render scene A (Remotion only)
+        run: npx remotion render src/index.ts SceneA out/scene-a-remotion.mp4 --concurrency=2
+      - name: Render scene B (GSAP)
+        run: npx remotion render src/index.ts SceneB out/scene-b-gsap.mp4 --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-gsap-test
+          path: out/*.mp4
