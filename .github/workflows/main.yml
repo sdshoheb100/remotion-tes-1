@@ -39,6 +39,12 @@ jobs:
         run: npx remotion render src/index.ts SceneA out/scene-a-remotion.mp4 --concurrency=2
       - name: Render scene B (GSAP)
         run: npx remotion render src/index.ts SceneB out/scene-b-gsap.mp4 --concurrency=2
+      - name: Render scene C (futuristic gadget)
+        continue-on-error: true
+        run: npx remotion render src/index.ts SceneC out/scene-c-gadget.mp4 --concurrency=2
+      - name: Render scene D (futuristic fashion)
+        continue-on-error: true
+        run: npx remotion render src/index.ts SceneD out/scene-d-fashion.mp4 --concurrency=2
       - uses: actions/upload-artifact@v4
         with:
           name: remotion-gsap-test
