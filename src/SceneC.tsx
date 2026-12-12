@@ -1,4 +1,5 @@
-import productData from "./productData";
+import productData, { aspect } from "./productData";
+import charImg, { charAspect } from "./charData";
 // Scene C: futuristic GADGET look - hologram frame, scan line, exploded layers with labels, glitch title, neon button.
 import React from "react";
 import { AbsoluteFill, Img, useCurrentFrame } from "remotion";
@@ -6,11 +7,14 @@ import { FONT } from "./shared";
 import { bn, rnd, seg } from "./fx";
 
 const CYAN = "#33e1ff";
-const BOX = { left: 70, top: 520, w: 600, h: 840 };
+const MAXW = 600, MAXH = 840;
+const FW = aspect >= MAXW / MAXH ? MAXW : MAXH * aspect;     // box follows the picture shape: nothing is cut off
+const FH = aspect >= MAXW / MAXH ? MAXW / aspect : MAXH;
+const BOX = { left: 70 + (MAXW - FW) / 2, top: 520 + (MAXH - FH) / 2, w: FW, h: FH };
 const WORDS = ["ভবিষ্যতের", "গ্যাজেট"];
 const LABELS = ["স্মার্ট ডিজাইন", "শক্তিশালী কাজ", "দীর্ঘস্থায়ী মান"];
 
-export const SceneC: React.FC = () => {
+const Gadget: React.FC<{ withChar: boolean }> = ({ withChar }) => {
   const frame = useCurrentFrame();
 
   const appear = seg(frame, 4, 22);                         // frame brackets draw in
@@ -89,8 +93,27 @@ export const SceneC: React.FC = () => {
         ))}
       </div>
 
+
+      {withChar && (() => {
+        const enter = seg(frame, 6, 26);
+        const talk = frame >= 26 && frame < 112 ? 1 + 0.014 * Math.sin(frame * 1.3) : 1;
+        const bob = Math.sin(frame / 14) * 6;
+        const ch = 640, cw = ch * charAspect;
+        const bub = seg(frame, 34, 46) * (1 - seg(frame, 108, 116));
+        return (
+          <>
+            <div style={{ position: "absolute", left: 24, bottom: -10, width: cw, height: ch, transform: `translateY(${(1 - enter) * 700 + bob}px) scale(${talk})`, transformOrigin: "50% 100%", filter: `drop-shadow(0 0 22px ${CYAN}88)` }}>
+              <Img src={charImg} style={{ width: "100%", height: "100%" }} />
+            </div>
+            <div style={{ position: "absolute", left: cw + 10, bottom: 520, opacity: bub, transform: `scale(${0.85 + 0.15 * bub})`, transformOrigin: "0% 100%" }}>
+              <div style={{ fontSize: 50, fontWeight: 800, color: "#eaffff", padding: "18px 34px", borderRadius: 28, border: `3px solid ${CYAN}`, background: "rgba(6,20,40,0.82)", boxShadow: `0 0 24px ${CYAN}99` }}>দেখুন, কী দারুণ!</div>
+            </div>
+          </>
+        );
+      })()}
+
       {/* neon button */}
-      <div style={{ position: "absolute", bottom: 210, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: chip, transform: `scale(${0.7 + 0.3 * chip})` }}>
+      <div style={{ position: "absolute", bottom: 210, left: 0, right: withChar ? 40 : 0, display: "flex", justifyContent: withChar ? "flex-end" : "center", opacity: chip, transform: `scale(${0.7 + 0.3 * chip})` }}>
         <span style={{ fontSize: 66, fontWeight: 800, color: "#04101f", background: CYAN, padding: "22px 64px", borderRadius: 18, boxShadow: `0 0 ${30 + 14 * Math.sin(frame / 4)}px ${CYAN}` }}>
           এখনই অর্ডার করুন
         </span>
@@ -101,3 +124,6 @@ export const SceneC: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export const SceneC: React.FC = () => <Gadget withChar={false} />;
+export const SceneE: React.FC = () => <Gadget withChar={true} />;

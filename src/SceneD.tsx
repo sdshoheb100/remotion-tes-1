@@ -1,11 +1,16 @@
-import productData from "./productData";
+import productData, { aspect } from "./productData";
 // Scene D: futuristic FASHION look - soft light, slow 3D turn, holographic sheen, fabric close-up lens, outline glow.
 import React from "react";
 import { AbsoluteFill, Img, useCurrentFrame } from "remotion";
 import { FONT } from "./shared";
 import { rnd, seg } from "./fx";
 
-const BOX = { left: 170, top: 360, w: 700, h: 980 };
+const MAXW = 700, MAXH = 980;
+const FW = aspect >= MAXW / MAXH ? MAXW : MAXH * aspect;     // box follows the picture shape: nothing is cut off
+const FH = aspect >= MAXW / MAXH ? MAXW / aspect : MAXH;
+const BOX = { left: 170 + (MAXW - FW) / 2, top: 360 + (MAXH - FH) / 2, w: FW, h: FH };
+const FOCUS = { x: 0.5, y: 0.55 };     // the point (0..1) the lens zooms into; later given by Gemini
+const LENS = 360, ZOOM = 3;
 const WORDS = ["নতুন", "কালেকশন"];
 
 export const SceneD: React.FC = () => {
@@ -48,9 +53,9 @@ export const SceneD: React.FC = () => {
       </div>
 
       {/* fabric close-up lens */}
-      <div style={{ position: "absolute", left: 600, top: 1060, width: 360, height: 360, transform: `scale(${lens})`, transformOrigin: "50% 50%" }}>
+      <div style={{ position: "absolute", left: BOX.left + BOX.w - 260, top: BOX.top + BOX.h - 300, width: LENS, height: LENS, transform: `scale(${lens})`, transformOrigin: "50% 50%" }}>
         <div style={{ position: "absolute", inset: 0, borderRadius: "50%", overflow: "hidden", border: "9px solid #fff", boxShadow: "0 0 30px rgba(110,225,255,0.9), 0 20px 50px rgba(60,20,40,0.4)", background: "#fff" }}>
-          <Img src={productData} style={{ position: "absolute", width: 360 * 3, height: 360 * 3 * (BOX.h / BOX.w), objectFit: "cover", left: -360 * 1.0, top: -360 * 1.9 }} />
+          <Img src={productData} style={{ position: "absolute", width: LENS * ZOOM, height: LENS * ZOOM * (BOX.h / BOX.w), objectFit: "cover", left: LENS / 2 - FOCUS.x * LENS * ZOOM, top: LENS / 2 - FOCUS.y * LENS * ZOOM * (BOX.h / BOX.w) }} />
         </div>
         <div style={{ position: "absolute", inset: -16, borderRadius: "50%", border: "3px dashed rgba(110,225,255,0.95)", transform: `rotate(${lensRing * 360}deg)` }} />
       </div>
